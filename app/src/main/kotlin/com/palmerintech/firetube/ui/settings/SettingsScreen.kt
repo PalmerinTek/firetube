@@ -56,6 +56,7 @@ import com.palmerintech.firetube.player.AudioEffects
 import com.palmerintech.firetube.player.Crossfade
 import com.palmerintech.firetube.update.UpdateInfo
 import com.palmerintech.firetube.ui.components.UpdateDialog
+import com.palmerintech.firetube.ui.components.dpadLeavesSlider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -318,6 +319,7 @@ private fun SliderRow(title: String, subtitle: @Composable (Int) -> String, valu
             onValueChangeFinished = { if (dragging.roundToInt() != value) onChange(dragging.roundToInt()) },
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = (range.last - range.first) / step - 1,
+            modifier = Modifier.dpadLeavesSlider(),
         )
     }
 }
