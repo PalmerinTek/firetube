@@ -106,11 +106,11 @@ class ChaptersTest {
         val html = """Live set &amp; more<br><a href="https://www.youtube.com/watch?v=abc&amp;t=0s">0:00</a> Intro<br>""" +
             """<a href="https://www.youtube.com/watch?v=abc&amp;t=95s">1:35</a> Rock &amp; Roll<br/>""" +
             """<a href="https://www.youtube.com/watch?v=abc&amp;t=200s">3:20</a> It&#39;s &quot;over&quot;"""
-        val text = Chapters.plainText(Description(html, Description.HTML))
+        val text = Chapters.plainText(Description(html, Description.Type.HTML))
         val chapters = Chapters.fromDescription(text)
         assertEquals(listOf("Intro", "Rock & Roll", "It's \"over\""), chapters.map { it.title })
         assertEquals(listOf(0L, 95_000L, 200_000L), starts(chapters))
-        assertEquals("plain <b>text</b>", Chapters.plainText(Description("plain <b>text</b>", Description.PLAIN_TEXT)))
+        assertEquals("plain <b>text</b>", Chapters.plainText(Description("plain <b>text</b>", Description.Type.PLAIN_TEXT)))
         assertEquals("", Chapters.plainText(null))
     }
 

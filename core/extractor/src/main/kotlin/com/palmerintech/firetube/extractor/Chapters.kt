@@ -54,7 +54,7 @@ object Chapters {
     /** The description as plain text: YouTube's comes as HTML, with `<br>` for line breaks and links around timestamps. */
     internal fun plainText(description: Description?): String {
         val content = description?.content.orEmpty()
-        if (description?.type != Description.HTML) return content
+        if (description?.type != Description.Type.HTML) return content
         return content.replace(br, "\n").replace(tag, "")
             .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">")
             .replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")

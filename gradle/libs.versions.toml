@@ -9,7 +9,7 @@ compileSdk = "37"
 targetSdk = "36"
 minSdk = "26"
 
-newpipeExtractor = "v0.26.5"
+newpipeExtractor = "v0.27.2"
 okhttp = "5.5.0"
 desugar = "2.1.5"
 coroutines = "1.11.0"
