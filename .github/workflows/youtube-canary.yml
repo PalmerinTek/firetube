@@ -37,7 +37,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Live extractor tests
-        run: ./gradlew :core:extractor:test -Plive --tests '*LiveTest*'
+        # One retry: runner network blips and brief YouTube errors aren't worth an issue.
+        run: |
+          run_tests() { ./gradlew :core:extractor:test -Plive --tests '*LiveTest*'; }
+          if ! run_tests; then
+            echo "::warning::Live extractor tests failed once; retrying in two minutes."
+            sleep 120
+            run_tests
+          fi
 
       - name: Flag skipped checks
         if: success()

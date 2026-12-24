@@ -1,6 +1,7 @@
 package com.palmerintech.firetube.extractor
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -28,6 +29,20 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.Page as NpPage
+
+/**
+ * Runs [block] once more if YouTube says the content is unavailable without saying why. That plain
+ * exception covers any status NewPipe doesn't recognise, and is sometimes temporary. The specific
+ * reasons (its subclasses: age, region, private, paid, bot check…) won't change on a second try.
+ */
+internal suspend fun <T> retryingUnavailable(delayMs: Long = 1_000, block: suspend () -> T): T =
+    try {
+        block()
+    } catch (e: ContentNotAvailableException) {
+        if (e.javaClass != ContentNotAvailableException::class.java) throw e
+        delay(delayMs)
+        block()
+    }
 
 /** [StreamSource] backed by NewPipeExtractor's YouTube service. */
 class NewPipeStreamSource(
@@ -63,7 +78,7 @@ class NewPipeStreamSource(
     }
 
     override suspend fun resolve(trackId: String, preferLowBitrate: Boolean): ResolvedStream = io {
-        val info = StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$trackId")
+        val info = retryingUnavailable { StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$trackId") }
         val related = info.relatedItems.filterIsInstance<StreamInfoItem>().mapNotNull { it.toTrack() }.distinctBy { it.id }
         val live = info.streamType.isLive()
         val track = Track(trackId, info.name, info.uploaderName.orEmpty().removeSuffix(" - Topic"), if (live) 0 else info.duration, info.thumbnails.best(), live)
